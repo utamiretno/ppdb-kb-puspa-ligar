@@ -1,103 +1,60 @@
-# PPDB KB Puspa Ligar
+# PPDB KB Puspa Ligar — Tahap 1
 
-Persiapan repository pemrograman sistem PPDB KB Puspa Ligar, Kelompok 6 PPSI 4KA33.
+Implementasi Next.js App Router + TypeScript strict, Tailwind CSS, Supabase PostgreSQL/Storage privat. Autentikasi menggunakan tabel users dan bcrypt, bukan Supabase Auth.
 
-## Status
+## Cakupan
 
-Kerangka awal yang dapat dijalankan dengan Next.js. Halaman awal adalah pemberitahuan
-persiapan. Registrasi, login, sesi, RBAC, formulir, unggah berkas, verifikasi, PDF,
-email, dan laporan belum diimplementasikan. Folder modul disiapkan untuk pengerjaan
-bertahap berdasarkan SDD. Dependensi tersedia untuk modul tersebut.
+Tahap 1 menyediakan migrasi sepuluh tabel bisnis, fungsi transaksi untuk tahap berikutnya, registrasi, login tiga peran, logout, reset password, sesi tidak aktif 15 menit, beranda informasi publik, pengaturan periode/informasi, dan pengelolaan akun internal Admin/Kepala Sekolah.
 
-## Teknologi
+Formulir anak, unggah, verifikasi, bukti PDF, email perubahan status, laporan dan integrasi akhir belum termasuk antarmuka Tahap 1. Dashboard peran hanya menampilkan informasi yang sudah tersedia. Lihat docs/RENCANA_DAN_KEPUTUSAN.md.
 
-Next.js App Router, TypeScript, Tailwind CSS, Supabase PostgreSQL dan Storage privat,
-Zod, bcryptjs untuk hash bcrypt, jose untuk kebutuhan sesi, @react-pdf/renderer,
-Resend, dan React Email. Versi dikunci melalui package-lock.json.
+## Mulai di Windows
 
-Autentikasi direncanakan menggunakan tabel users aplikasi sesuai SDD. Kunci
-service_role hanya dipakai di server. Seluruh operasi data tetap memerlukan
-pemeriksaan sesi, peran, dan kepemilikan saat modul dikembangkan.
+1. Ekstrak paket ke folder baru. Di VS Code pilih File → Open Folder, pilih folder yang berisi package.json ini.
+2. Pasang Node.js 24, buka Terminal → New Terminal (PowerShell).
+3. Jalankan:
 
-## Menjalankan proyek
+```powershell
+node --version
+npm ci
+Copy-Item .env.example .env.local
+node -e "process.stdout.write(require('crypto').randomBytes(48).toString('hex'))"
+```
 
-Gunakan Node.js 24 LTS dan npm.
+4. Buka .env.local. Isi SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SESSION_SECRET hasil perintah terakhir, DATABASE_URL, APP_URL, RESEND_API_KEY dan EMAIL_FROM. Isi ADMIN_NAME, ADMIN_EMAIL, ADMIN_PHONE dan ADMIN_PASSWORD untuk akun Admin pertama. Gunakan data akun yang dikuasai tim; password minimal 8 karakter dan maksimal 72 byte UTF-8.
+5. DATABASE_URL adalah koneksi PostgreSQL Supabase **session pooler**, bukan URL API. Ambil connection string proyek sendiri dan isi password database yang benar. Jangan salin kunci ke chat, kode client, atau GitHub. EMAIL_FROM memakai domain pengirim yang telah diverifikasi pada Resend. APP_URL harus sama dengan origin aplikasi; saat lokal http://localhost:3000.
+6. Gunakan proyek Supabase baru/kosong untuk migrasi awal. Bila proyek sudah berisi data atau tabel bernama sama, periksa dahulu bersama tim. Jangan menghapus tabel demi menjalankan migrasi.
+7. Jalankan berurutan:
 
-1. Buka folder yang memuat package.json di Visual Studio Code.
-2. Jalankan npm ci.
-3. Salin .env.example menjadi .env.local.
-4. Jalankan npm run dev.
-5. Buka http://localhost:3000.
+```powershell
+npm run db:migrate
+npm run seed:admin
+npm run lint
+npm run typecheck
+npm run test:validation
+npm run test:db
+npm run build
+npm run dev
+```
 
-Halaman awal berjalan tanpa kredensial Supabase. Isi variabel lingkungan saat
-menghubungkan layanan. Jangan commit .env.local atau kunci layanan.
+8. Buka http://localhost:3000. Masuk dengan Admin hasil seed, buka Periode & informasi, buat periode dan lengkapi tujuh bagian informasi sekolah. Buat akun Kepala Sekolah melalui Kelola akun internal.
 
-Perintah pemeriksaan sebelum commit:
+Seed menolak membuat Admin pertama lagi jika sudah ada Admin aktif. Migrasi mencatat checksum dan melewati file yang sudah diterapkan. Jangan mengubah isi migrasi yang sudah dijalankan; buat file migrasi baru untuk perubahan selanjutnya.
 
-    npm run lint
-    npm run typecheck
-    npm run build
+Alternatif SQL Editor: jalankan tiga file supabase/migrations secara berurutan, masing-masing sekali pada proyek kosong, kemudian jalankan seed melalui terminal. Jangan mencampur metode SQL Editor dan runner migrasi pada proyek yang sama tanpa merekonsiliasi catatan migrasi.
 
-## Struktur proyek
+## Pemeriksaan
 
-| Folder | Kegunaan |
-| --- | --- |
-| src/app | Halaman dan Route Handler Next.js |
-| src/components | Komponen tampilan bersama |
-| src/lib | Koneksi server, konstanta, autentikasi, validasi |
-| src/services | Logika bisnis enam modul |
-| src/types | Tipe TypeScript |
-| supabase/migrations | Migrasi basis data mengikuti SDD |
-| supabase/schema.sql | Tempat acuan skema, belum berisi DDL |
-| public | Aset publik seperti logo sekolah |
-| docs | Panduan dan pemetaan pekerjaan |
+Lihat docs/PENGUJIAN_TAHAP_1.md untuk hasil pengujian dan skenario manual. Test database memakai PGlite/PostgreSQL sementara di memori, tidak mengubah Supabase milik tim. Pengiriman email sungguhan dan izin layanan Supabase asli perlu diverifikasi menggunakan konfigurasi proyek tim.
 
-Folder kosong memakai .gitkeep agar tampil di GitHub. Folder rute yang belum
-memiliki page.tsx belum menjadi halaman aktif. Penamaan rute merupakan usulan
-implementasi untuk tim.
+## Repository
 
-## Modul dan PIC
+Lihat docs/PANDUAN_GITHUB.md. File rahasia .env.local tidak boleh di-commit. Untuk deployment dan modul lain, lanjutkan Tahap 2 kemudian Tahap 3 sesuai urutan yang disetujui.
 
-| WBS | Pekerjaan | PIC | Minggu |
-| --- | --- | --- | --- |
-| 5.1 | Akun dan autentikasi | Renata | 8 |
-| 5.2 | Informasi dan periode | Renata | 9 |
-| 5.3 | Penanggung jawab pendaftaran dan unggah | Renata | 9–10 |
-| 5.3.1 | Formulir anak dan orang tua | Renata | 9–10 |
-| 5.3.2 | Unggah dan validasi berkas | Aninditya | 9–10 |
-| 5.3.3 | Status dan perbaikan data | Nikita | 10 |
-| 5.4 | Penanggung jawab verifikasi dan pengelolaan data | Renata | 10–12 |
-| 5.4.1 | Verifikasi dan status oleh Admin | Renata | 10 |
-| 5.4.2 | Pengelolaan pendaftar | Renata | 12 |
-| 5.5 | Bukti PDF dan notifikasi | Renata | 12 |
-| 5.6 | Laporan dan monitoring | Aninditya | 12 |
-| 5.7 | Dokumentasi kode inti | Aninditya | 11 |
-| 5.8 | Integrasi dan dokumentasi | Aninditya | 13 |
+## Isi dokumentasi
 
-PIC Raden pada WBS dipetakan ke Renata sesuai pembagian tim.
-
-## Basis data dan layanan
-
-Skema final perlu ditranskripsikan dan ditinjau dari Bab 4 SDD sebelum migrasi
-dijalankan. Folder supabase belum menerapkan tabel, RLS, ataupun backup.
-Jangan mengunggah KK, akta, foto anak, atau backup ke public atau GitHub.
-Berkas tersebut direncanakan berada di bucket privat.
-
-Cadangan basis data dan cadangan objek Storage harus dibuat terpisah sesuai
-NFR-07. Pengaturan jadwal dan pemulihan dikerjakan bersama implementasi layanan.
-
-Untuk email, isi EMAIL_FROM dengan alamat pengirim yang telah diverifikasi
-pada layanan email. Subdomain vercel.app aplikasi tidak otomatis menjadi domain
-pengirim email.
-
-## Deployment
-
-Target aplikasi adalah Vercel. Framework Next.js dapat dideteksi otomatis.
-Masukkan variabel lingkungan lewat pengaturan proyek Vercel.
-Gunakan kredensial terpisah untuk pengembangan bila tersedia.
-Kelayakan paket Hobby untuk penggunaan sekolah mengikuti ketentuan Vercel
-yang berlaku dan keputusan penerapan tim.
-
-## Panduan push
-
-Lihat docs/PANDUAN_GITHUB.md untuk langkah Windows dan VS Code.
+- docs/STRUKTUR_DAN_PERUBAHAN.md: daftar seluruh file baru/diubah.
+- docs/KODE_LENGKAP_TAHAP_1.md: kode lengkap dengan path di atas setiap blok.
+- docs/RENCANA_DAN_KEPUTUSAN.md: route, sesi, versi, keputusan dan konflik SDD.
+- docs/PENGUJIAN_TAHAP_1.md: hasil pemeriksaan dan checklist manual.
+- docs/PANDUAN_GITHUB.md: panduan commit/push ke repository yang sudah ada.

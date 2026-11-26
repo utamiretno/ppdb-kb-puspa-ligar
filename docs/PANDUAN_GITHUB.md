@@ -1,104 +1,38 @@
-# Menjalankan dan push dari Windows
+# Mengirim Tahap 1 ke GitHub
 
-## Persiapan
+Paket ini berisi satu proyek untuk repository ppdb-kb-puspa-ligar, bukan beberapa repository terpisah. Folder bertingkat dikirim sekaligus lewat Git.
 
-Pasang Node.js 24 LTS, Git untuk Windows, dan Visual Studio Code.
-Gunakan akun GitHub yang memiliki akses tulis ke
-https://github.com/utamiretno/ppdb-kb-puspa-ligar.
-Jika akun Renata berbeda dari pemilik repository, pemilik perlu memberikan
-akses collaborator. Repository tujuan belum dapat diperiksa dari lingkungan
-pembuatan paket ini.
+## Jika sudah clone repository
 
-## Clone repository tujuan
+1. Simpan salinan folder kerja lama.
+2. Salin isi paket ini ke folder clone repository. Jangan salin node_modules, .next atau file environment dari komputer lain. Pertahankan folder .git milik clone.
+3. Buka terminal VS Code di folder yang berisi package.json dan .git, lalu:
 
-Buka PowerShell atau Terminal VS Code di folder tempat proyek akan disimpan.
+```powershell
+git status
+git add .
+git diff --cached --name-only
+git diff --cached --stat
+```
 
-    git clone https://github.com/utamiretno/ppdb-kb-puspa-ligar.git
-    cd ppdb-kb-puspa-ligar
+Pastikan .env.local, password, API key, node_modules dan .next tidak masuk daftar. .env.example berisi nama variabel kosong boleh di-commit.
 
-Jika clone meminta autentikasi, selesaikan login GitHub melalui browser yang
-dibuka oleh Git Credential Manager. Jika repository tidak ditemukan, pastikan
-URL dan hak akses akun benar.
+```powershell
+git commit -m "Implementasi tahap 1 akun autentikasi dan informasi periode"
+git push origin main
+```
 
-Jika sudah pernah clone, buka clone yang ada dan jalankan git status.
-Selesaikan atau simpan perubahan lokal sebelum mengambil pembaruan dari tim.
-Hindari mengunduh ZIP GitHub sebagai pengganti clone untuk langkah ini.
+## Jika folder belum merupakan repository Git
 
-## Masukkan isi paket
+Cara yang aman karena GitHub sudah memiliki commit: clone dahulu ke folder baru, lalu salin isi paket ke folder clone.
 
-Ekstrak ZIP starter. Buka folder ppdb-kb-puspa-ligar hasil ekstrak.
-Salin ISINYA ke folder hasil clone, sehingga package.json berada langsung
-di root clone, sejajar dengan folder .git. Jangan membuat folder proyek berlapis.
+```powershell
+cd ..
+git clone https://github.com/utamiretno/ppdb-kb-puspa-ligar.git ppdb-kb-puspa-ligar-github
+cd ppdb-kb-puspa-ligar-github
+code .
+```
 
-Jika repository sudah berisi README, package.json, src, atau berkas lain dengan
-nama sama, bandingkan dahulu dan gabungkan isinya. Pertahankan pekerjaan tim
-yang sudah ada. .git dari clone tetap digunakan.
+Salin isi paket ini ke folder ppdb-kb-puspa-ligar-github, lalu jalankan langkah git status sampai push di atas. Login GitHub jika diminta oleh Git Credential Manager. Jangan memakai force push. Jika push ditolak karena perubahan tim, tarik perubahan dan selesaikan konflik bersama tim sebelum mencoba lagi.
 
-Buka root clone lewat File > Open Folder di VS Code.
-
-## Jalankan lokal
-
-Buka Terminal > New Terminal.
-
-    node -v
-    npm -v
-    npm ci
-    Copy-Item .env.example .env.local
-    npm run dev
-
-Buka http://localhost:3000. Untuk berhenti tekan Ctrl+C.
-File .env.local boleh kosong nilainya untuk halaman awal. Kredensial dibutuhkan
-ketika modul mulai menggunakan Supabase atau email.
-
-## Periksa dan commit
-
-    npm run lint
-    npm run typecheck
-    npm run build
-    git status
-
-Pastikan node_modules, .next, dan .env.local tidak tercantum sebagai berkas
-yang akan dikirim. .env.example berisi nama variabel tanpa kunci dan boleh di-commit.
-
-    git add .
-    git diff --cached --stat
-    git diff --cached
-    git commit -m "Siapkan struktur awal proyek PPDB KB Puspa Ligar"
-
-Jika Git meminta identitas, atur nama dan email sesuai akunmu lalu ulangi commit.
-
-    git config user.name "Renata"
-    git config user.email "EMAIL_GITHUB_KAMU"
-
-Ganti EMAIL_GITHUB_KAMU dengan email yang dipakai atau email noreply dari GitHub.
-Perintah config di atas hanya berlaku pada clone ini.
-
-## Push
-
-Periksa nama branch aktif.
-
-    git branch --show-current
-
-Gunakan nama yang ditampilkan pada perintah berikut, misalnya main.
-
-    git push -u origin main
-
-Jika hasil sebelumnya master, gunakan master. Jika branch dilindungi, buat branch
-baru, push, lalu ajukan pull request.
-
-    git switch -c persiapan-pemrograman
-    git push -u origin persiapan-pemrograman
-
-Buka halaman repository dan periksa package.json, src, supabase, public, dan docs.
-Jika push ditolak karena pembaruan dari tim, ambil pembaruan setelah commit lokal.
-
-    git pull --rebase
-    git push
-
-Jika ada konflik, periksa berkas yang ditandai, gabungkan perubahan yang benar,
-jalankan git add pada berkas tersebut dan git rebase --continue. Untuk membatalkan
-rebase yang belum selesai, gunakan git rebase --abort. Minta bantuan bila isinya
-belum jelas. Jangan memakai force push untuk persiapan ini.
-
-Untuk push selanjutnya, lakukan perubahan, jalankan pemeriksaan, git add .,
-git commit, lalu git push.
+Jangan meng-upload .env.local melalui halaman Upload files. Perintah cd .. hanya pindah ke folder induk; tidak memperbaiki folder yang belum mempunyai .git.
