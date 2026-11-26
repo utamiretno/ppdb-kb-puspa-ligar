@@ -1,13 +1,17 @@
 {
   "name": "ppdb-kb-puspa-ligar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Sistem PPDB KB Puspa Ligar",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
+    "seed:admin": "node --env-file=.env.local scripts/seed-admin.mjs",
+    "test:db": "node tests/database.mjs",
+    "test:validation": "node tests/validations.mjs"
   },
   "type": "module",
   "dependencies": {
@@ -24,12 +28,14 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.0",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
+    "pg": "8.23.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3"
   },
